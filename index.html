@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happiiiieeeeestttt Birthday Meri Jaanuuuu 🥺😚🎂❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Animated Hearts */
+        .heart {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: red;
+            transform: rotate(45deg);
+            animation: fly 10s linear infinite;
+            opacity: 0.7;
+            z-index: 0;
+        }
+        .heart::before, .heart::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: red;
+            border-radius: 50%;
+        }
+        .heart::before { left: -10px; }
+        .heart::after { top: -10px; }
+
+        @keyframes fly {
+            0% { bottom: -20px; transform: translateX(0) rotate(45deg); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { bottom: 100vh; transform: translateX(-100px) rotate(45deg); opacity: 0; }
+        }
+
+        #intro-screen, #countdown-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+        }
+
+        #countdown-number {
+            font-size: 8rem;
+            color: #e91e63;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        #intro-screen h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: #e91e63;
+        }
+
+        button.main-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: #e91e63;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(233, 30, 99, 0.4);
+            transition: 0.3s;
+        }
+        button.main-btn:hover { transform: scale(1.05); }
+
+        #top-gallery {
+            height: 110px;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            padding: 10px;
+            gap: 10px;
+            border-bottom: 2px solid #fff;
+            scroll-behavior: smooth;
+        }
+        .thumbnail { height: 80px; border-radius: 8px; border: 2px solid white; flex-shrink: 0; }
+
+        #main-stage {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .photo-container {
+            display: flex;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 900px;
+            width: 90%;
+            height: 550px;
+            align-items: center;
+            gap: 25px;
+            animation: fadeIn 1s ease;
+        }
+
+        .media-box { flex: 1.5; height: 100%; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .media-box img, .media-box video { max-width: 100%; max-height: 100%; border-radius: 10px; object-fit: contain; }
+
+        .text-box {
+            flex: 1;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #333;
+            text-align: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .photo-container { flex-direction: column; height: auto; padding: 10px; }
+            .text-box { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <h1>Happiest Birthdayyyyyyy<br>Meri Jaanu ❤️</h1>
+        <p>Chaaaloooo shuruuuu kareinnn babyiieee 😁</p>
+        <button class="main-btn" onclick="startCountdown()">Shuruuu kartee hai aur hnn happiii bdayyy🎁</button>
+    </div>
+
+    <div id="countdown-screen" style="display:none;">
+        <h2 style="font-family: 'Dancing Script'; font-size: 3rem; color: #555;">Tayyaar Ho?</h2>
+        <div id="countdown-number">3</div>
+    </div>
+
+    <div id="top-gallery"></div>
+
+    <div id="main-stage">
+        <div class="photo-container" id="current-display" style="display:none;">
+            <div class="media-box" id="media-container"></div>
+            <div class="text-box" id="caption-text"></div>
+        </div>
+        
+        <div id="replay-section" style="display:none; text-align:center;">
+             <h2 style="font-family: 'Dancing Script'; font-size: 3rem; color: #e91e63;">The End... ❤️</h2>
+             <button class="main-btn" onclick="location.reload()">Ek Baar Fir Dekhna Hai? 🔄</button>
+        </div>
+    </div>
+
+    <audio id="bg-music"></audio>
+
+    <script>
+        const songs = ["song1.mp3", "song2.mp3", "song3.mp3"];
+        let currentSong = 0;
+        const totalPhotos = 185;
+        const totalVideos = 2;
+        const messages = [];
+
+        // Your exact messages (Populated up to 185)
+        for(let i = 1; i <= totalPhotos; i++) {
+              if(i === 1) messages[i-1] = "Hnm haann isko kaise bhul skta hun pehle din hi ka haii 😙❤️";
+
+            else if(i === 2) messages[i-1] = "Aree mei jaanu kyaa hnstii haii tuu aayee hyee aise hii zindgii bhrr hnstii rahe tuu 😙😁";
+
+            else if(i === 3) messages[i-1] = "Ahmm merii film ki heroinn 😏";
+
+            else if(i === 4) messages[i-1] = "Back profile mst haii 🤤";
+
+            else if(i === 5) messages[i-1] = "Front toh hai hii 🫦";
+
+            else if(i === 6) messages[i-1] = "Front toh hai hii 🫦";
+
+            else if(i === 7) messages[i-1] = "Front toh hai hii 🫦";
+
+            else if(i === 8) messages[i-1] = "Aree cutiieee ismee thodi thodii bachii sii lg rii lg kya rhii haii hii 😏";
+
+            else if(i === 9) messages[i-1] = "Ahmm achee lg rahe ear ring 😚";
+
+            else if(i === 10) messages[i-1] = "Dusra kurtii m photoo apkaa mtlb jo apne mereko dusra bheja thaa";
+
+            else if(i === 11) messages[i-1] = "yesss jaanu bohott pyaari lg rii 😙";
+
+            else if(i === 12) messages[i-1] = "Aree kyaa baat haii merii rasmalai 🤤";
+
+            else if(i === 13) messages[i-1] = "Okkieee thikk haii 👍🏻 pehle yeh bata kis ke side m hai jo itni khush ho rii wahii tera coaching wala hainn 😤";
+
+            else if(i === 14) messages[i-1] = "Ahhmm jaanuu 😋";
+
+            else if(i === 15) messages[i-1] = "Aree sexyyy babyiiiee yeh dhoop ☀️ ki kirnee aap pee aayyee hyyeee 🤤";
+
+            else if(i === 16) messages[i-1] = "Aree kyaa baat haii ek dumm pyaari lg ri hoo 💋";
+
+            else if(i === 17) messages[i-1] = "Aree merii unglii daba loo 😏";
+
+            else if(i === 18) messages[i-1] = "Sotee huee aayee hyyee aisaa mnn krtaa apkee upr soo jaau 👅";
+
+            else if(i === 19) messages[i-1] = "Apkee yehh gulabi gulabii honthh 💋🫦";
+
+            else if(i === 20) messages[i-1] = "Side profile bhi mastt hai  🤤";
+
+            else if(i === 21) messages[i-1] = "Merii chuiyyaa 😚";
+
+            else if(i === 22) messages[i-1] = "Aree merii hottyyy grmii lgnee lgii 🥵 iskoo utar dohh 🤤";
+
+            else if(i === 23) messages[i-1] = "Hann haann tumm hiii";
+
+            else if(i === 24) messages[i-1] = "Meriii lgg rii hoo 😙 lg kyaa rii merii hii hoo 😏";
+
+            else if(i === 25) messages[i-1] = "Aree kyaa lg rii merii pahadan 🏔️";
+
+            else if(i === 26) messages[i-1] = "Merii sexxyy pahadann 🤤✌🏻";
+
+            else if(i === 27) messages[i-1] = "Merii mummyy kii bahuu 😚";
+
+            else if(i === 28) messages[i-1] = "Hehheeehhee😁";
+
+            else if(i === 29) messages[i-1] = "Aree gundii 🥺 daratii rehtii hai merekoo";
+
+            else if(i === 30) messages[i-1] = "Ummaahhh babyiiee 😚😚";
+
+            else if(i === 31) messages[i-1] = "Ahmm dhaatuu 🤤";
+
+            else if(i === 32) messages[i-1] = "Kis ke liyee itnii sundr bnke jati thi school hainn main toh tha hi nhi waha fir bhii 😤";
+
+            else if(i === 33) messages[i-1] = "Ahmm bohtt sexxyy bnkee jatii thii 😠";
+
+            else if(i === 34) messages[i-1] = "Zydaa cool bnke jaa rii hainn 🥺";
+
+            else if(i === 35) messages[i-1] = "Itnii sidhhiii thii kyaa tumm 😚❤️";
+
+            else if(i === 36) messages[i-1] = "Hann tuu hiii 😙";
+
+            else if(i === 37) messages[i-1] = "Thumkee bhii marr dehh kbhii 🥺";
+
+            else if(i === 38) messages[i-1] = "Aab yeh mt bolnaa delete krr iss 😏";
+
+            else if(i === 39) messages[i-1] = "Umaahhhh 😚😚 babyiiee 👅";
+
+            else if(i === 40) messages[i-1] = "Ufff 🥵 isko bhii ni krne wala  😚";
+
+            else if(i === 41) messages[i-1] = "Tuum chup chap bhej diyaa karoo toh yeh sb na krna pada karee mereko 🥺";
+
+            else if(i === 42) messages[i-1] = "Kabhii mere samne bhii pehn saarii 🥺";
+
+            else if(i === 43) messages[i-1] = "Kyaa aisee kyaa dekhh rii 😏";
+
+            else if(i === 44) messages[i-1] = "Hnnmm hnmm palluu smbhaloo apnaa";
+
+            else if(i === 45) messages[i-1] = "🫶🏻 ❤️";
+
+            else if(i === 46) messages[i-1] = "Daal dun kuchh andrr 👅";
+
+            else if(i === 47) messages[i-1] = "Sotiiee huii merii jaanuu ";
+
+            else if(i === 48) messages[i-1] = "Kyaaa likhh rii aisaaa 😏 dyaan se ";
+
+            else if(i === 49) messages[i-1] = "Choonnkkk kyuu rhiii itnaa gndaa dikh raha kyaa 🥺";
+
+            else if(i === 50) messages[i-1] = "Ayeee hyeee yeh hnssiii 😚😚❤️";
+
+            else if(i === 51) messages[i-1] = "Chhad jaa meree uprr jaanuu 🤤";
+
+            else if(i === 52) messages[i-1] = "Hnmm hnmm ni dekhh raha andrr kuchh 😏";
+
+            else if(i === 53) messages[i-1] = "Dekhungaa bhii toh kyaa kr legii 😏😏";
+
+            else if(i === 54) messages[i-1] = "Hnsss kis pee rahii 🥺 khaa lee merekoo andr ghuss kee ";
+
+            else if(i === 55) messages[i-1] = "Le andrr ghuss raha main tere muhhh m 💋👄";
+
+            else if(i === 56) messages[i-1] = "Fulaauuu teraa muhh 😏";
+
+            else if(i === 57) messages[i-1] = "Fuckkk youu babyiiee 😚😚";
+
+            else if(i === 58) messages[i-1] = "Haanmmm pyaarii lgg riii 😙❤️";
+
+            else if(i === 59) messages[i-1] = "💋";
+
+            else if(i === 60) messages[i-1] = "UMAHHHHHHH 😚😚😚";
+
+            else if(i === 61) messages[i-1] = "HHAAAAAAA 👄👄👄👄👄";
+
+            else if(i === 62) messages[i-1] = "👅👅👅👅👅";
+
+            else if(i === 63) messages[i-1] = "💋💋💋💋💋💋💋";
+
+            else if(i === 64) messages[i-1] = "Baabbyiiieeee 😚😚😚";
+
+            else if(i === 65) messages[i-1] = "Ayeeeee hyyyeee yeh dimplee apkaaa 😏👅";
+
+            else if(i === 66) messages[i-1] = "😁";
+
+            else if(i === 67) messages[i-1] = "Chall hathhh mt jodd maaf kiyaa terekoooo 😏";
+
+            else if(i === 68) messages[i-1] = "Chaamkkk rahee dntt apkee 👄";
+
+            else if(i === 69) messages[i-1] = "Photo number 69 pe apke sath krneee kaa mnn krne lagaaa ";
+
+            else if(i === 70) messages[i-1] = "Hnnmmmm hnmmmmm ekkk dumm cuttiieeee lgg rii 😚";
+
+            else if(i === 71) messages[i-1] = "Hnmmm ismee bhiii 👅";
+
+            else if(i === 72) messages[i-1] = "Hnnnnmmm ismee bhiiii ismee kyaa hrr ek m 💋";
+
+            else if(i === 73) messages[i-1] = "Shrmaa lee  🤐";
+
+            else if(i === 74) messages[i-1] = "Sacchhh m shrmaa nee lgiii 😏";
+
+            else if(i === 75) messages[i-1] = "Aurr shrmaaa lee aur ";
+
+            else if(i === 76) messages[i-1] = "Firseee sharmaa nee lgg gyii aurr 🥺";
+
+            else if(i === 77) messages[i-1] = "Danceee bhii kr diyaa kr kbhiii ☹️";
+
+            else if(i === 78) messages[i-1] = "Hattaa dohh iskooo 🤤";
+
+            else if(i === 79) messages[i-1] = "Hnmmm hnmmm puraaa hata dohhh 🥺";
+
+            else if(i === 80) messages[i-1] = "Abb isskoo bhii hata dehh ";
+
+            else if(i === 81) messages[i-1] = "Hnss kyaa rii hata naa 🥺";
+
+            else if(i === 82) messages[i-1] = "plesseeee naaa hata dehh ";
+
+            else if(i === 83) messages[i-1] = "chall ni hata rii toh backk dikhaaa chal";
+
+            else if(i === 84) messages[i-1] = "Hnmm hnmm back profile 🤤";
+
+            else if(i === 85) messages[i-1] = "Chhat jaunn apkoo backk see 👅";
+
+            else if(i === 86) messages[i-1] = "Hnmm hnmm achii lgg riii";
+
+            else if(i === 87) messages[i-1] = "shydd copyy ho gayaa photoo 🤤 fir bhii backk tohh aayee hyeee hata ke dikhaa doh isko";
+
+            else if(i === 88) messages[i-1] = "Hnmm hnmm laga le kyaa lagaa rii";
+
+            else if(i === 89) messages[i-1] = "Ohhooo pyaaraaa lg rahaaa";
+
+            else if(i === 90) messages[i-1] = "hathh sidheee krrr ";
+
+            else if(i === 91) messages[i-1] = "Hanmm perfecttt ek dum 🤤";
+
+            else if(i === 92) messages[i-1] = "Apkeee bomm ayyeeee hyyeee 👅";
+
+            else if(i === 93) messages[i-1] = "Hnmm hnmm doneee mst lg rahaaa ";
+
+            else if(i === 94) messages[i-1] = "Hann sachhh mm 👍🏻👍🏻😚";
+
+            else if(i === 95) messages[i-1] = "okiieee bbayiieee 😏";
+
+            else if(i === 96) messages[i-1] = "Ek baar paaluu bhi rkh le merii mummy ko dikhana thaa";
+
+            else if(i === 97) messages[i-1] = "Sharmaa kyaa rhii rkh naaa ";
+
+            else if(i === 98) messages[i-1] = "Haan haanrkhh ";
+
+            else if(i === 99) messages[i-1] = "Hnmm achaa lg rahaaa thodaa sirr pe bhii 😁";
+
+            else if(i === 100) messages[i-1] = "Haann ismee bhii ek dumm merii biwii lg rii ";
+
+            else if(i === 101) messages[i-1] = "Areee kyaa baat hai isme toh mere mummy papa ki bahuu lg rii 🥺😚😚❤️";
+
+            else if(i === 102) messages[i-1] = "Mainn smbhal ke rkhunnn dhng see 😁";
+
+            else if(i === 103) messages[i-1] = "Areee kyaa baaat haiii jaanuuu 🥺";
+
+            else if(i === 104) messages[i-1] = "Nazzrr na lgee kisii ko merii biwiii kii 😚🧿";
+
+            else if(i === 105) messages[i-1] = "Haann aiseee hi jhukk ke rehnaa hogaa mere samneee ";
+
+            else if(i === 106) messages[i-1] = "Ayyeee hyyeee yeh kamarrr 🤤";
+
+            else if(i === 107) messages[i-1] = "Ungliii kisko dikhaa rii 😤";
+
+            else if(i === 108) messages[i-1] = "Apnnii walii unglii dunn doo";
+
+            else if(i === 109) messages[i-1] = "Ayyeee hyyee yeh curvee apkkeee 🤤";
+
+            else if(i === 110) messages[i-1] = "Jaiii hoo bhagwaan jiii iskooo merii krr dohh 🥺";
+
+            else if(i === 111) messages[i-1] = "Haann teriii hii bol rahaaa ";
+
+            else if(i === 112) messages[i-1] = "Hathh kyaa jorrr rii bolaa naa terii hii bol rahaa ";
+
+            else if(i === 113) messages[i-1] = "Aree babyiieee meriii 😚😚";
+
+            else if(i === 114) messages[i-1] = "😁 Aiseee kyaa khdii jaanuuu";
+
+            else if(i === 115) messages[i-1] = "Areee fir shamraa gyii";
+
+            else if(i === 116) messages[i-1] = "😁😁";
+
+            else if(i === 117) messages[i-1] = "Aenchhhaa isss liyee sharmaa riii 😏";
+
+            else if(i === 118) messages[i-1] = "Apnii walii dunn 🤤";
+
+            else if(i === 119) messages[i-1] = "Ohhooo sidhii sadhii meriii 😚";
+
+            else if(i === 120) messages[i-1] = "Haannn dikhheee dikhee ";
+
+            else if(i === 121) messages[i-1] = "Khol ke dikhaaa dehh naa 🥺";
+
+            else if(i === 122) messages[i-1] = "Pleaseee naa babyiieee dikhaa deh naaa 🥺🥺";
+
+            else if(i === 123) messages[i-1] = "Ahmmm yehh titliii 🦋😚";
+
+            else if(i === 124) messages[i-1] = "Kuchh photo sameee hii haii skipp krr raha liknee apsee baatein bhi krni haii";
+
+            else if(i === 125) messages[i-1] = "1";
+
+            else if(i === 126) messages[i-1] = "2";
+
+            else if(i === 127) messages[i-1] = "3";
+
+            else if(i === 128) messages[i-1] = "4";
+
+            else if(i === 129) messages[i-1] = "5";
+
+            else if(i === 130) messages[i-1] = "6";
+
+            else if(i === 131) messages[i-1] = "Hnmm sharmaa lee ";
+
+            else if(i === 132) messages[i-1] = "7";
+
+            else if(i === 133) messages[i-1] = "8";
+
+            else if(i === 134) messages[i-1] = "9";
+
+            else if(i === 135) messages[i-1] = "10";
+
+            else if(i === 136) messages[i-1] = "11";
+
+            else if(i === 137) messages[i-1] = "12";
+
+            else if(i === 138) messages[i-1] = "13";
+
+            else if(i === 139) messages[i-1] = "14";
+
+            else if(i === 140) messages[i-1] = "Areee yehh phottoooo bbayiieee apko ek din apne hathon se kangan pehnane haii 🤤";
+
+            else if(i === 141) messages[i-1] = "Yehh kyaa banayaa hia tunee hainn aisaa dikhtaaa kyaa mainn hainn";
+
+            else if(i === 142) messages[i-1] = "Areeee kyaa baat haiii attitudee giriilll";
+
+            else if(i === 143) messages[i-1] = "Chhuraayaaa haaiiii 😏";
+
+            else if(i === 144) messages[i-1] = "Yeehhh ni chhurayaaa jaanuuu 🤤 fuucckkkuuuuu";
+
+            else if(i === 145) messages[i-1] = "Yehhh bhhiiii churayaa haiii";
+
+            else if(i === 146) messages[i-1] = "Areee yehh apkii maang aur bhrnii thii 🥺";
+
+            else if(i === 147) messages[i-1] = "15";
+
+            else if(i === 148) messages[i-1] = "16";
+
+            else if(i === 149) messages[i-1] = "17";
+
+            else if(i === 150) messages[i-1] = "Areee kyaa baat haiii 😏💋💋";
+
+            else if(i === 151) messages[i-1] = "Smbhal le smbhal le";
+
+            else if(i === 152) messages[i-1] = "18";
+
+            else if(i === 153) messages[i-1] = "19";
+
+            else if(i === 154) messages[i-1] = "20";
+
+            else if(i === 155) messages[i-1] = "21";
+
+            else if(i === 156) messages[i-1] = "22";
+
+            else if(i === 157) messages[i-1] = "23";
+
+            else if(i === 158) messages[i-1] = "24";
+
+            else if(i === 159) messages[i-1] = "25";
+
+            else if(i === 160) messages[i-1] = "Ahmmm nakhreee apkee 😏 uthaaa lungaa saare";
+
+            else if(i === 161) messages[i-1] = "26";
+
+            else if(i === 162) messages[i-1] = "27";
+
+            else if(i === 163) messages[i-1] = "28";
+
+            else if(i === 164) messages[i-1] = "Namsttee mummyy nee bolaa haiii";
+
+            else if(i === 165) messages[i-1] = "Bahhuu ranii namstee aaise bol rhii";
+
+            else if(i === 166) messages[i-1] = "29";
+
+            else if(i === 167) messages[i-1] = "30";
+
+            else if(i === 168) messages[i-1] = "31";
+
+            else if(i === 169) messages[i-1] = "Krr dehhh naa pleasee dancceee ";
+
+            else if(i === 170) messages[i-1] = "Itniii baar bol diyyaaa please naaa";
+
+            else if(i === 171) messages[i-1] = "32";
+
+            else if(i === 172) messages[i-1] = "33";
+
+            else if(i === 173) messages[i-1] = "34";
+
+            else if(i === 174) messages[i-1] = "35";
+
+            else if(i === 175) messages[i-1] = "36";
+
+            else if(i === 176) messages[i-1] = "Tensionn naa lee jo skip karee hai unpee bhii likhungaa kbhi naa kbhiii";
+
+            else if(i === 177) messages[i-1] = "37";
+
+            else if(i === 178) messages[i-1] = "38";
+
+            else if(i === 179) messages[i-1] = "39";
+
+            else if(i === 180) messages[i-1] = "Sharaaammm lee ";
+
+            else if(i === 181) messages[i-1] = "aurr sharmaaa leee ";
+
+            else if(i === 182) messages[i-1] = "Iskkooo kaisee bhul sktaa hun meriii pahadan kaa sundr sundr dhattuuu";
+
+            else if(i === 183) messages[i-1] = "Arreee cuttiieeee";
+
+            else if(i === 184) messages[i-1] = "Meriiii bholliiii bhaaliii siii babyiiee 🥺";
+            else if(i === 185) messages[i-1] = "Abhiii tohh bhott saaree baaki hai pr sbkoo ni dal sktaa naa, At theee enddd babyiieeee I LOVVEEEEEE YOUUUU SOOO MUCHHH 😚❤️❤️❤️❤️ ANDDD HAPPIIESSTTT BIRTHDAYYYYY TOOOO YOUUUUUU 🥳🎂";
+            else messages[i-1] = "Bas dekhti jaa meri jaan... Photo #" + i + " ❤️";
+        }
+
+        let currentIndex = 0;
+        const music = document.getElementById('bg-music');
+        const gallery = document.getElementById('top-gallery');
+        const display = document.getElementById('current-display');
+        const mediaContainer = document.getElementById('media-container');
+        const captionText = document.getElementById('caption-text');
+
+        function createHearts() {
+            for(let i=0; i<25; i++){
+                let heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                document.body.appendChild(heart);
+            }
+        }
+
+        function startCountdown() {
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('countdown-screen').style.display = 'flex';
+            
+            let count = 3;
+            let timer = setInterval(() => {
+                count--;
+                if(count > 0) {
+                    document.getElementById('countdown-number').innerText = count;
+                } else {
+                    clearInterval(timer);
+                    startShow();
+                }
+            }, 1000);
+        }
+
+        function startShow() {
+            document.getElementById('countdown-screen').style.display = 'none';
+            display.style.display = 'flex';
+            
+            music.src = songs[currentSong];
+            music.play().catch(() => {});
+            
+            showSlide();
+            setInterval(showSlide, 8000);
+        }
+
+        function showSlide() {
+            if (currentIndex >= (totalPhotos + totalVideos)) {
+                display.style.display = 'none';
+                document.getElementById('replay-section').style.display = 'block';
+                return;
+            }
+
+            currentIndex++;
+            let src = "";
+            let type = "img";
+            let text = "";
+
+            if (currentIndex <= totalPhotos) {
+                src = "pic  (" + currentIndex + ").jpeg";
+                text = messages[currentIndex - 1];
+            } else {
+                let vIdx = currentIndex - totalPhotos;
+                src = "video (" + vIdx + ").mp4";
+                type = "video";
+                text = "Video " +  vIdx + " - I Love You! ❤️";
+            }
+
+            // Media Update
+            mediaContainer.innerHTML = '';
+            if(type === 'video') {
+                const vid = document.createElement('video');
+                vid.src = src; vid.autoplay = true; vid.controls = true;
+                mediaContainer.appendChild(vid);
+            } else {
+                const img = document.createElement('img');
+                img.src = src;
+                mediaContainer.appendChild(img);
+            }
+
+            captionText.innerText = text;
+
+            // Thumbnail Update
+            const thumb = document.createElement('img');
+            thumb.src = type === 'img' ? src : 'video_placeholder.png';
+            thumb.className = 'thumbnail';
+            gallery.appendChild(thumb);
+            gallery.scrollLeft = gallery.scrollWidth;
+
+            // Fade Animation Reset
+            display.style.animation = 'none';
+            display.offsetHeight;
+            display.style.animation = 'fadeIn 1s ease';
+        }
+
+        music.addEventListener("ended", () => {
+            currentSong = (currentSong + 1) % songs.length;
+            music.src = songs[currentSong];
+            music.play();
+        });
+
+        createHearts();
+    </script>
+</body>
+</html>
